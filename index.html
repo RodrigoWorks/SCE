@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conferência de Atendimento</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
+  <style>
+    .dropzone { display: block; border: 2px dashed #adb5bd; border-radius: .5rem; padding: 1.5rem 1rem; text-align: center; cursor: pointer; background: #fff; }
+    .dropzone.dragover { border-color: #0d6efd; background: #e7f1ff; }
+  </style>
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark sticky-top">
+  <div class="container-fluid">
+    <span class="navbar-brand mb-0 h1">Conferência de Atendimento</span>
+    <button id="btn-tema" type="button" class="btn btn-tema d-flex align-items-center gap-2" aria-label="Ativar modo noturno">
+      <span id="tema-icone" aria-hidden="true"></span>
+      <span id="tema-rotulo" class="d-none d-sm-inline">Modo noturno</span>
+    </button>
+  </div>
+</nav>
+
+<main class="container py-3">
+
+  <!-- 1. SOLICITAÇÃO -->
+  <section class="card shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold">1. Solicitação</div>
+    <div class="card-body">
+      <label id="dropzone-sol" for="inp-pdf-sol" class="dropzone mb-2">
+        <span class="fw-semibold d-block">PDF da solicitação</span>
+        <span class="small text-muted">Arraste aqui ou toque para selecionar um arquivo .pdf</span>
+      </label>
+      <input id="inp-pdf-sol" type="file" accept="application/pdf,.pdf" class="d-none">
+      <div id="pdf-sol-status" class="small text-muted mb-3" role="status"></div>
+
+      <p class="small text-muted mb-2">Ou adicione os itens manualmente:</p>
+      <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="tab-manual-btn" data-bs-toggle="tab" data-bs-target="#tab-manual" type="button" role="tab">Manual</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-lote-btn" data-bs-toggle="tab" data-bs-target="#tab-lote" type="button" role="tab">Colar em lote</button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- Inserção manual -->
+        <div class="tab-pane fade show active" id="tab-manual" role="tabpanel">
+          <form id="form-manual" class="row g-2 align-items-end" autocomplete="off">
+            <div class="col-12 col-md-3">
+              <label class="form-label" for="inp-sku">SKU</label>
+              <input id="inp-sku" class="form-control form-control-lg" required>
+            </div>
+            <div class="col-12 col-md">
+              <label class="form-label" for="inp-desc">Descrição</label>
+              <input id="inp-desc" class="form-control form-control-lg">
+            </div>
+            <div class="col-7 col-md-2">
+              <label class="form-label" for="inp-qtd">Quantidade</label>
+              <input id="inp-qtd" class="form-control form-control-lg" inputmode="numeric" pattern="[0-9]*" required>
+            </div>
+            <div class="col-5 col-md-auto">
+              <button class="btn btn-primary btn-lg w-100" type="submit">Adicionar</button>
+            </div>
+            <div class="col-12">
+              <div id="msg-manual" class="small text-danger" role="alert"></div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Importação em lote -->
+        <div class="tab-pane fade" id="tab-lote" role="tabpanel">
+          <p class="small text-muted mb-2">
+            Cole linhas no formato <code>SKU | DESCRIÇÃO | QTD</code> (copiadas do Excel ou Google Sheets).
+            Cabeçalho é ignorado. Separadores aceitos: tabulação, <code>;</code>, <code>|</code> ou <code>,</code>.
+          </p>
+          <textarea id="txt-lote" class="form-control mb-2" rows="6" placeholder="SKU001	Luva nitrílica G	10"></textarea>
+          <button id="btn-importar-lote" class="btn btn-outline-primary btn-lg w-100" type="button">Importar linhas</button>
+          <div id="msg-lote" class="small mt-2" role="status"></div>
+        </div>
+      </div>
+
+      <hr>
+
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-semibold">Itens solicitados <span class="badge bg-secondary" id="qtd-solicitacao">0</span></span>
+        <button id="btn-limpar-tudo" class="btn btn-outline-danger btn-sm" type="button">Limpar tudo</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>SKU</th>
+              <th>Descrição</th>
+              <th class="text-end">Qtd</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-solicitacao"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PDF DE ATENDIMENTO -->
+  <section class="card shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold">2. PDF de atendimento</div>
+    <div class="card-body">
+      <label id="dropzone" for="inp-pdf" class="dropzone mb-2">
+        <span class="fw-semibold d-block">Arraste o PDF aqui</span>
+        <span class="small text-muted">ou toque para selecionar um arquivo .pdf</span>
+      </label>
+      <input id="inp-pdf" type="file" accept="application/pdf,.pdf" class="d-none">
+      <div id="pdf-status" class="small text-muted" role="status"></div>
+    </div>
+  </section>
+
+  <!-- 3. CONFERÊNCIA -->
+  <section class="card shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold">3. Conferência</div>
+    <div class="card-body">
+
+      <div class="row g-2 mb-3">
+        <div class="col-4">
+          <div class="card text-center h-100"><div class="card-body p-2">
+            <div class="small text-muted">Total de SKUs</div>
+            <div class="fs-4 fw-bold" id="card-total">0</div>
+          </div></div>
+        </div>
+        <div class="col-4">
+          <div class="card text-center h-100 border-success"><div class="card-body p-2">
+            <div class="small text-muted">Atendido (100%)</div>
+            <div class="fs-4 fw-bold text-success" id="card-atendido">0</div>
+          </div></div>
+        </div>
+        <div class="col-4">
+          <div class="card text-center h-100 border-danger"><div class="card-body p-2">
+            <div class="small text-muted">Pendências</div>
+            <div class="fs-4 fw-bold text-danger" id="card-pendente">0</div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="row g-2 align-items-center mb-2">
+        <div class="col-12 col-md-5">
+          <input id="busca" class="form-control form-control-lg" type="search" placeholder="Buscar por SKU ou descrição">
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="btn-group w-100" role="group" aria-label="Filtro">
+            <input type="radio" class="btn-check" name="filtro" id="f-todos" value="todos" checked>
+            <label class="btn btn-outline-secondary btn-lg" for="f-todos">Todos</label>
+            <input type="radio" class="btn-check" name="filtro" id="f-pendentes" value="pendentes">
+            <label class="btn btn-outline-secondary btn-lg" for="f-pendentes">Pendentes</label>
+            <input type="radio" class="btn-check" name="filtro" id="f-atendidos" value="atendidos">
+            <label class="btn btn-outline-secondary btn-lg" for="f-atendidos">Atendidos</label>
+          </div>
+        </div>
+        <div class="col-12 col-md-3">
+          <div class="form-check form-switch fs-6">
+            <input class="form-check-input" type="checkbox" id="chk-editar">
+            <label class="form-check-label" for="chk-editar">Editar quantidades atendidas</label>
+          </div>
+        </div>
+      </div>
+
+      <div id="painel-revisao" class="alert alert-warning d-none" role="alert">
+        <div class="fw-semibold mb-1">Revisão manual: <span id="qtd-nao-reconhecidas">0</span> linha(s) não reconhecida(s) no PDF</div>
+        <div class="small mb-2">Ative "Editar quantidades atendidas" e ajuste os valores na tabela. Abaixo estão as linhas que o parser não entendeu.</div>
+        <ul id="lista-nao-reconhecidas" class="small mb-0 ps-3"></ul>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>SKU</th>
+              <th>Descrição</th>
+              <th class="text-end">Solicitação</th>
+              <th class="text-end">Atendimento</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-conferencia"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="d-grid gap-2 mb-5">
+    <button id="btn-preview" class="btn btn-outline-primary btn-lg" type="button">Pré-visualizar relatório</button>
+    <button id="btn-gerar-pdf" class="btn btn-success btn-lg" type="button">Gerar PDF de Conferência</button>
+  </div>
+
+</main>
+
+<!-- Modal de pré-visualização -->
+<div class="modal fade" id="modal-preview" tabindex="-1" aria-labelledby="modal-preview-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-fullscreen-sm-down modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="modal-preview-titulo">Pré-visualização do relatório</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body p-0" style="height:75vh">
+        <iframe id="iframe-preview" title="Pré-visualização do PDF" style="width:100%;height:100%;border:0"></iframe>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Voltar e ajustar</button>
+        <button id="btn-baixar-preview" type="button" class="btn btn-success">Baixar PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bibliotecas -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
